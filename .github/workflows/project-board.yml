@@ -1,0 +1,40 @@
+name: Project board
+
+# Keeps https://github.com/users/bbernstein/projects/2 filled with the open issues
+# and Dependabot PRs of every repo linked to it. See scripts/sync-project-board.sh.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/sync-project-board.sh
+      - tests/sync-project-board-test.sh
+      - .github/workflows/project-board.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: shellcheck scripts/sync-project-board.sh tests/sync-project-board-test.sh
+      - run: tests/sync-project-board-test.sh
+
+  sync:
+    # Never on pull requests: this job holds the token.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: project-board-sync
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/sync-project-board.sh
+        env:
+          # Classic token with the `project` and `repo` scopes. The built-in
+          # GITHUB_TOKEN can't reach user-owned projects or other private repos.
+          GH_TOKEN: ${{ secrets.PROJECT_BOARD_TOKEN }}
