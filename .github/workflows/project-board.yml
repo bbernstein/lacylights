@@ -10,6 +10,8 @@ on:
     paths:
       - scripts/sync-project-board.sh
       - tests/sync-project-board-test.sh
+      - scripts/update-claude-token.sh
+      - tests/update-claude-token-test.sh
       - .github/workflows/project-board.yml
 
 permissions:
@@ -22,8 +24,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: shellcheck scripts/sync-project-board.sh tests/sync-project-board-test.sh
+      - run: shellcheck scripts/*.sh tests/*.sh
       - run: tests/sync-project-board-test.sh
+      - run: tests/update-claude-token-test.sh
 
   sync:
     # Never on pull requests: this job holds the token.
