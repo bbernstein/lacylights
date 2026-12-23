@@ -169,6 +169,17 @@ To run the complete LacyLights system manually:
 
 Each component has its own repository with specific contribution guidelines. Please refer to the individual READMEs for development setup and contribution instructions.
 
+### Renewing the Claude review token
+
+The Claude PR reviewers in each repository use a token that lasts one year. To renew it everywhere at once:
+
+```bash
+claude setup-token               # sign in; prints a new token
+scripts/update-claude-token.sh   # paste it once; it is tested, then set in every repo
+```
+
+`scripts/update-claude-token.sh --check` shows when each copy was set and when it expires.
+
 ## License
 
 See individual component repositories for licensing information.
